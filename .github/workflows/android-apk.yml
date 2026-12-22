@@ -101,6 +101,9 @@ jobs:
       - name: Verify Expo dependency alignment
         working-directory: treino-rpg
         run: npx expo install --check
+      - name: Install required Expo peer dependencies
+        working-directory: treino-rpg
+        run: npx expo install expo-font expo-constants expo-linking
       - name: TypeScript check
         working-directory: treino-rpg
         run: npm run typecheck
