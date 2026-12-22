@@ -1,0 +1,9 @@
+export type Goal = 'Condicionamento' | 'Força' | 'Mobilidade';
+export type Experience = 'Iniciante' | 'Intermediário' | 'Avançado';
+export type Exercise = { id:string; name:string; description:string; muscle:string; equipment:string; type:'reps'|'time'; sets:number; reps:number; seconds:number; rest:number; difficulty:1|2|3|4|5; impact:boolean; videoUrl?:string; thumbnail?:string; warmup?:boolean };
+export type Workout = { id:string; name:string; exercises:Exercise[]; createdAt:string; source:'preset'|'custom'|'generated'; days?:string[] };
+export type WorkoutLog = { id:string; workoutId:string; workoutName:string; date:string; startedAt:number; endedAt:number; durationSec:number; xp:number; sets:number; exercises:string[]; notes?:string };
+export type Measurement = { id:string; date:string; weight?:number; waist?:number };
+export type Profile = { name:string; surname:string; phone:string; birthDate:string; age:number; height:number; weight:number; experience:Experience; goal:Goal; minutes:10|20|30; avoidImpact:boolean; city:string; preferredTime:string; avatarUri?:string; reason:string; emergencyName:string; emergencyPhone:string; bloodType:string; allergies:string; conditions:string; medications:string; healthPlan:string; emergencyNotes:string };
+export type Settings = { dark:boolean; sound:boolean; vibration:boolean; animations:boolean; restSeconds:30|45|60|90; weeklyGoal:number; accent:string; background:'plain'|'soft'|'deep'; missions:boolean };
+export type AppData = { profile:Profile; settings:Settings; xp:number; logs:WorkoutLog[]; customWorkouts:Workout[]; measurements:Measurement[]; activeWorkout?:Workout; weeklyIndex:number; dailyTapDate?:string; dailyMissionDate?:string; splashSeen:boolean };

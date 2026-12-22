@@ -1,0 +1,81 @@
+name: Build Treino RPG Android
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'app/**'
+      - 'components/**'
+      - 'context/**'
+      - 'services/**'
+      - 'types/**'
+      - 'constants/**'
+      - 'package.json'
+      - 'app.json'
+      - 'scripts/**'
+      - '.github/workflows/android-apk.yml'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      HAS_RELEASE_KEY: ${{ secrets.ANDROID_KEYSTORE_BASE64 != '' }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+      - name: Align Expo SDK dependencies
+        run: npx expo install --fix
+      - name: Install aligned dependencies
+        run: npm install --no-audit --no-fund
+      - name: Validate TypeScript
+        run: npm run typecheck
+      - name: Validate Expo project
+        run: npx expo-doctor
+      - name: Generate Android native project
+        run: npx expo prebuild --platform android --non-interactive
+      - name: Configure persistent signing
+        if: env.HAS_RELEASE_KEY == 'true'
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PATH: ${{ runner.temp }}/treino-rpg-release.jks
+        run: |
+          echo "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/treino-rpg-release.jks"
+          echo "ANDROID_KEYSTORE_PATH=$RUNNER_TEMP/treino-rpg-release.jks" >> "$GITHUB_ENV"
+          node scripts/configure-signing.js
+      - name: Build APK and AAB (release)
+        if: env.HAS_RELEASE_KEY == 'true'
+        env:
+          ANDROID_KEYSTORE_PATH: ${{ env.ANDROID_KEYSTORE_PATH }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          cd android
+          ./gradlew assembleRelease bundleRelease --no-daemon
+      - name: Build debug APK (first test only)
+        if: env.HAS_RELEASE_KEY != 'true'
+        run: |
+          cd android
+          ./gradlew assembleDebug --no-daemon
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: treino-rpg-apk-${{ github.run_number }}
+          path: |
+            android/app/build/outputs/apk/**/**/*.apk
+            android/app/build/outputs/bundle/**/*.aab
+          if-no-files-found: error
+          retention-days: 30
