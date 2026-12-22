@@ -16,6 +16,15 @@
           "icon": "./assets/notification-icon.png",
           "color": "#39ff14"
         }
+      ],
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/icon.png",
+          "imageWidth": 200,
+          "resizeMode": "contain",
+          "backgroundColor": "#050705"
+        }
       ]
     ],
     "android": {
@@ -31,11 +40,6 @@
         "POST_NOTIFICATIONS"
       ]
     },
-    "icon": "./assets/icon.png",
-    "splash": {
-      "image": "./assets/icon.png",
-      "resizeMode": "contain",
-      "backgroundColor": "#050705"
-    }
+    "icon": "./assets/icon.png"
   }
 }

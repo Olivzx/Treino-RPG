@@ -103,7 +103,7 @@ jobs:
         run: npx expo install --check
       - name: Install required Expo peer dependencies
         working-directory: treino-rpg
-        run: npx expo install expo-font expo-constants expo-linking
+        run: npx expo install expo-font expo-constants expo-linking expo-splash-screen
       - name: TypeScript check
         working-directory: treino-rpg
         run: npm run typecheck
