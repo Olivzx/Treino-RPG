@@ -40,7 +40,7 @@ jobs:
         run: npx expo install --fix
       - name: TypeScript check
         working-directory: treino-rpg
-        run: npm run typecheck
+        run: npx tsc --noEmit --ignoreDeprecations 6.0
       - name: Expo doctor
         working-directory: treino-rpg
         run: npx expo-doctor
