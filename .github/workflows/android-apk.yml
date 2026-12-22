@@ -5,6 +5,9 @@ on:
     paths:
       - 'treino-rpg-source.zip'
       - 'package.json'
+      - 'app.json'
+      - '*.tsx'
+      - '*.ts'
       - '.github/workflows/android-apk.yml'
 permissions:
   contents: read
@@ -15,15 +18,69 @@ jobs:
     env:
       npm_config_legacy_peer_deps: 'true'
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-      - name: Verify source archive
-        run: test -f treino-rpg-source.zip
-      - name: Extract source
+      - uses: actions/checkout@v4
+      - name: Extract base project
         run: |
+          test -f treino-rpg-source.zip
           unzip -q treino-rpg-source.zip
           test -f treino-rpg/package.json
           test -f treino-rpg/app.json
+      - name: Overlay uploaded source files into the correct folders
+        run: |
+          set -e
+          mkdir -p 'treino-rpg/app/(tabs)' treino-rpg/app/exercise treino-rpg/components treino-rpg/context treino-rpg/services treino-rpg/types treino-rpg/constants
+          cp package.json treino-rpg/package.json
+          cp app.json treino-rpg/app.json
+          cp tsconfig.json treino-rpg/tsconfig.json
+          cp babel.config.js treino-rpg/babel.config.js
+          cp '_layout (1).tsx' treino-rpg/app/_layout.tsx
+          cp _layout.tsx 'treino-rpg/app/(tabs)/_layout.tsx'
+          cp index.tsx 'treino-rpg/app/(tabs)/index.tsx'
+          cp workouts.tsx 'treino-rpg/app/(tabs)/workouts.tsx'
+          cp train.tsx 'treino-rpg/app/(tabs)/train.tsx'
+          cp evolution.tsx 'treino-rpg/app/(tabs)/evolution.tsx'
+          cp settings.tsx 'treino-rpg/app/(tabs)/settings.tsx'
+          cp splash.tsx treino-rpg/app/splash.tsx
+          cp profile.tsx treino-rpg/app/profile.tsx
+          cp '[id].tsx' 'treino-rpg/app/exercise/[id].tsx'
+          cp UI.tsx treino-rpg/components/UI.tsx
+          cp AppContext.tsx treino-rpg/context/AppContext.tsx
+          cp catalog.ts treino-rpg/services/catalog.ts
+          cp storage.ts treino-rpg/services/storage.ts
+          cp ai.ts treino-rpg/services/ai.ts
+          cp index.ts treino-rpg/types/index.ts
+          cp theme.ts treino-rpg/constants/theme.ts
+      - name: Apply TypeScript fixes
+        working-directory: treino-rpg
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          def patch(file, pairs):
+              p=Path(file); s=p.read_text()
+              for old,new in pairs:
+                  if old not in s: raise SystemExit(f'Expected code not found in {file}: {old}')
+                  s=s.replace(old,new)
+              p.write_text(s)
+          patch('app/(tabs)/_layout.tsx', [
+              ('tabBarInactiveTintColor:p.muted', "tabBarInactiveTintColor:p.muted || '#8A9488'"),
+          ])
+          patch('components/UI.tsx', [
+              ('export function H1({children}:{children:string})', 'export function H1({children}:{children:React.ReactNode})'),
+              ('export function Sub({children}:{children:string})', 'export function Sub({children}:{children:React.ReactNode})'),
+          ])
+          patch('app/(tabs)/train.tsx', [
+              ('useRef<any>()', 'useRef<any>(null)'),
+              ("return()=>deactivateKeepAwake('treino-rpg');", "return()=>{void deactivateKeepAwake('treino-rpg');};"),
+          ])
+          p=Path('app/(tabs)/train.tsx'); s=p.read_text()
+          s=re.sub(r"onPress:\(\)=>import\('react-native'\)\.then\(RN=>data\.profile\.emergencyPhone&&RN\.Linking\.openURL\(.*?\)\)", "onPress:()=>{if(data.profile.emergencyPhone)void import('react-native').then(RN=>RN.Linking.openURL('tel:'+data.profile.emergencyPhone));}", s)
+          s=re.sub(r"onPress:\(\)=>import\('react-native'\)\.then\(RN=>RN\.Linking\.openURL\('tel:192'\)\)", "onPress:()=>{void import('react-native').then(RN=>RN.Linking.openURL('tel:192'));}", s)
+          p.write_text(s)
+          patch('app/_layout.tsx', [
+              ('<Stack initialRouteName="splash" screenOptions=', '<Stack screenOptions='),
+          ])
+          PY
       - name: Setup Node
         uses: actions/setup-node@v4
         with:
@@ -33,10 +90,6 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
-      - name: Pin SDK 58 compatible library versions
-        working-directory: treino-rpg
-        run: |
-          npm pkg set 'dependencies.expo-router=~58.1.1' 'dependencies.react-native-screens=~4.31.0' 'dependencies.react-native-svg=15.16.0' 'dependencies.react-native-worklets=0.13.3' 'devDependencies.@types/react=~19.3.0' 'devDependencies.typescript=~6.0.3'
       - name: Install dependencies
         working-directory: treino-rpg
         run: npm install --no-audit --no-fund
@@ -48,7 +101,7 @@ jobs:
         run: npx expo install --check
       - name: TypeScript check
         working-directory: treino-rpg
-        run: npx tsc --noEmit --ignoreDeprecations 6.0
+        run: npm run typecheck
       - name: Expo doctor
         working-directory: treino-rpg
         run: npx expo-doctor
