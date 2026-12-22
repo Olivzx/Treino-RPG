@@ -65,6 +65,7 @@ jobs:
               p.write_text(s)
           patch('app/(tabs)/_layout.tsx', [
               ('tabBarInactiveTintColor:p.muted', "tabBarInactiveTintColor:'#8A9488'"),
+              ("color={focused?'#071007':color}", "color={focused?'#071007':(color || '#8A9488')}"),
           ])
           patch('components/UI.tsx', [
               ('export function H1({children}:{children:string})', 'export function H1({children}:{children:React.ReactNode})'),
