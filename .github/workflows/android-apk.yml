@@ -6,6 +6,7 @@ on:
       - 'treino-rpg-source.zip'
       - 'package.json'
       - 'app.json'
+      - 'tsconfig.json'
       - '*.tsx'
       - '*.ts'
       - '.github/workflows/android-apk.yml'
