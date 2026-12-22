@@ -1,0 +1,61 @@
+name: Build Treino RPG Android
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'treino-rpg-source.zip'
+      - '.github/workflows/android-apk.yml'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Verify source archive
+        run: test -f treino-rpg-source.zip
+      - name: Extract source
+        run: |
+          unzip -q treino-rpg-source.zip
+          test -f treino-rpg/package.json
+          test -f treino-rpg/app.json
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: treino-rpg/package-lock.json
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Install dependencies
+        working-directory: treino-rpg
+        run: npm install --no-audit --no-fund
+      - name: Align Expo dependencies
+        working-directory: treino-rpg
+        run: npx expo install --fix
+      - name: TypeScript check
+        working-directory: treino-rpg
+        run: npm run typecheck
+      - name: Expo doctor
+        working-directory: treino-rpg
+        run: npx expo-doctor
+      - name: Generate Android project
+        working-directory: treino-rpg
+        run: npx expo prebuild --platform android --non-interactive
+      - name: Build debug APK
+        working-directory: treino-rpg
+        run: |
+          cd android
+          ./gradlew assembleDebug --no-daemon
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: treino-rpg-apk-${{ github.run_number }}
+          path: treino-rpg/android/app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
+          retention-days: 30
