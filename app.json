@@ -3,7 +3,7 @@
     "name": "Treino RPG",
     "slug": "treino-rpg",
     "scheme": "treinorpg",
-    "version": "1.0.0",
+    "version": "1.1.0",
     "orientation": "portrait",
     "userInterfaceStyle": "automatic",
     "plugins": [
@@ -14,7 +14,7 @@
         "expo-notifications",
         {
           "icon": "./assets/notification-icon.png",
-          "color": "#39ff14"
+          "color": "#48A9FF"
         }
       ],
       [
@@ -23,13 +23,13 @@
           "image": "./assets/icon.png",
           "imageWidth": 200,
           "resizeMode": "contain",
-          "backgroundColor": "#050705"
+          "backgroundColor": "#050B14"
         }
       ]
     ],
     "android": {
       "package": "com.carloshenrique.treinorpg",
-      "versionCode": 1,
+      "versionCode": 2,
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
         "backgroundColor": "#050705"
