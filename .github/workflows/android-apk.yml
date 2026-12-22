@@ -4,6 +4,7 @@ on:
   push:
     paths:
       - 'treino-rpg-source.zip'
+      - 'package.json'
       - '.github/workflows/android-apk.yml'
 permissions:
   contents: read
@@ -26,18 +27,25 @@ jobs:
       - name: Setup Node
         uses: actions/setup-node@v4
         with:
-          node-version: '22'
+          node-version: '22.13'
       - name: Setup Java
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: '17'
+      - name: Pin SDK 58 compatible library versions
+        working-directory: treino-rpg
+        run: |
+          npm pkg set 'dependencies.expo-router=~58.1.1' 'dependencies.react-native-screens=~4.31.0' 'dependencies.react-native-svg=15.16.0' 'dependencies.react-native-worklets=0.13.3' 'devDependencies.@types/react=~19.3.0' 'devDependencies.typescript=~6.0.3'
       - name: Install dependencies
         working-directory: treino-rpg
         run: npm install --no-audit --no-fund
-      - name: Align Expo dependencies
+      - name: Align Expo SDK dependencies
         working-directory: treino-rpg
         run: npx expo install --fix
+      - name: Verify Expo dependency alignment
+        working-directory: treino-rpg
+        run: npx expo install --check
       - name: TypeScript check
         working-directory: treino-rpg
         run: npx tsc --noEmit --ignoreDeprecations 6.0
