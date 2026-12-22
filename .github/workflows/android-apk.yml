@@ -66,8 +66,8 @@ jobs:
                   content=content.replace(old,new)
               p.write_text(content)
           patch('app/(tabs)/_layout.tsx', [
-              ('tabBarInactiveTintColor:p.muted', "tabBarInactiveTintColor:'#8A9488'"),
-              ("color={focused?'#071007':color}", "color={focused?'#071007':String(color || '#8A9488')}"),
+              ('tabBarInactiveTintColor:p.muted', "tabBarInactiveTintColor:'#8EA9C4'"),
+              ("color={focused?'#071522':color}", "color={focused?'#071522':String(color || '#8EA9C4')}"),
           ])
           patch('components/UI.tsx', [
               ('export function H1({children}:{children:string})', 'export function H1({children}:{children:React.ReactNode})'),
