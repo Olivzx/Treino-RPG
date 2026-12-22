@@ -53,6 +53,36 @@ jobs:
           cp ai.ts treino-rpg/services/ai.ts
           cp index.ts treino-rpg/types/index.ts
           cp theme.ts treino-rpg/constants/theme.ts
+      - name: Apply known TypeScript compatibility fixes
+        working-directory: treino-rpg
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          def patch(file, pairs):
+              p=Path(file); content=p.read_text()
+              for old,new in pairs:
+                  if old not in content: raise SystemExit(f'Expected code not found in {file}: {old}')
+                  content=content.replace(old,new)
+              p.write_text(content)
+          patch('app/(tabs)/_layout.tsx', [
+              ('tabBarInactiveTintColor:p.muted', "tabBarInactiveTintColor:'#8A9488'"),
+              ("color={focused?'#071007':color}", "color={focused?'#071007':String(color || '#8A9488')}"),
+          ])
+          patch('components/UI.tsx', [
+              ('export function H1({children}:{children:string})', 'export function H1({children}:{children:React.ReactNode})'),
+              ('export function Sub({children}:{children:string})', 'export function Sub({children}:{children:React.ReactNode})'),
+          ])
+          p=Path('app/(tabs)/train.tsx'); content=p.read_text()
+          content=content.replace('useRef<any>()', 'useRef<any>(null)')
+          content=content.replace("return()=>deactivateKeepAwake('treino-rpg');", "return()=>{void deactivateKeepAwake('treino-rpg');};")
+          content=re.sub(r"onPress:\(\)=>import\('react-native'\)\.then\(RN=>data\.profile\.emergencyPhone&&RN\.Linking\.openURL\(.*?\)\)", "onPress:()=>{if(data.profile.emergencyPhone)void import('react-native').then(RN=>RN.Linking.openURL('tel:'+data.profile.emergencyPhone));}", content)
+          content=re.sub(r"onPress:\(\)=>import\('react-native'\)\.then\(RN=>RN\.Linking\.openURL\('tel:192'\)\)", "onPress:()=>{void import('react-native').then(RN=>RN.Linking.openURL('tel:192'));}", content)
+          p.write_text(content)
+          patch('app/_layout.tsx', [
+              ('<Stack initialRouteName="splash" screenOptions=', '<Stack screenOptions='),
+          ])
+          PY
       - name: Setup Node
         uses: actions/setup-node@v4
         with:
